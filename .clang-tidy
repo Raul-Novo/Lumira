@@ -1,0 +1,128 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Modified for Lumira, 2026-11-14: opaque tag naming with LLVM 23.
+# clang-tidy 18+; fijar versión exacta compatible con las checks activadas.
+# Configuración orientada a C23 en Windows; el formato está en .clang-format.
+# compile_commands.json debe describir el modo C23 que emplea el build real.
+# Regla: NO ocultar warnings UCRT con _CRT_SECURE_NO_WARNINGS o /wd4996.
+# Preferir APIs _s de Microsoft cuando aportan la comprobación correcta,
+# pero validar su contrato y comprobar sus resultados.
+
+Checks: >
+  -*,
+  bugprone-*,
+  cert-*,
+  -cert-err33-c,
+  clang-analyzer-*,
+  concurrency-*,
+  misc-*,
+  portability-*,
+  readability-*,
+  -bugprone-easily-swappable-parameters,
+  -clang-analyzer-alpha.*,
+  -clang-analyzer-osx.*,
+  -misc-no-recursion,
+  -portability-avoid-pragma-once,
+  -readability-identifier-length,
+  -readability-magic-numbers,
+  -readability-trailing-comma,
+
+WarningsAsErrors: ''
+HeaderFilterRegex: '.*'
+SystemHeaders: false
+FormatStyle: file
+InheritParentConfig: true
+
+CheckOptions:
+  # cert-err33-c tiene la lista de funciones FIJA. Sustituimos exclusivamente
+  # esa regla por bugprone-unused-return-value (configurable), conservando
+  # las comprobaciones CERT para las demás funciones y los valores por defecto
+  # de bugprone, excepto funciones sencillas de salida de diagnóstico.
+  # P. ej.: fprintf(stderr, ...), fputs(..., stderr).
+  # Se SIGUEN comprobando: malloc, fopen, fclose, fread, fwrite, snprintf,
+  # realloc, remove, rename, scanf y otras llamadas cuyo fallo importa.
+  # Añadir/quitar funciones de la excepción en la expresión de abajo.
+  bugprone-unused-return-value.CheckedFunctions: "^::(access|aligned_alloc|asctime_s|at_quick_exit|atexit|bind|bsearch|bsearch_s|btowc|c16rtomb|\
+    c32rtomb|calloc|clock|cnd_broadcast|cnd_init|cnd_signal|cnd_timedwait|cnd_wait|connect|\
+    ctime_s|difftime|dlsym|fclose|feof|ferror|fflush|fgetc|fgetpos|fgets|fgetwc|fnmatch|fopen|\
+    fopen_s|fread|freopen|freopen_s|fscanf|fscanf_s|fseek|fsetpos|ftell|fwrite|fwscanf|fwscanf_s|\
+    getaddrinfo|getc|getchar|getenv|getenv_s|getopt|gets_s|getwc|getwchar|gmtime|gmtime_s|htonl|\
+    htons|iconv_open|inet_addr|isalnum|isalpha|isascii|isatty|isblank|iscntrl|isdigit|isgraph|\
+    islower|isprint|ispunct|isspace|isupper|iswalnum|iswprint|iswspace|isxdigit|localtime|\
+    localtime_s|malloc|mbrtoc16|mbrtoc32|mbsrtowcs|mbsrtowcs_s|mbstowcs|mbstowcs_s|memchr|memcmp|\
+    mktime|mmap|mtx_init|mtx_lock|mtx_timedlock|mtx_trylock|mtx_unlock|newlocale|openat|pathconf|\
+    pthread_equal|pthread_getspecific|pthread_mutex_trylock|raise|readdir|readlink|realloc|\
+    recvmsg|regexec|remove|rename|scandir|scanf|scanf_s|semget|setjmp|setlocale|setvbuf|shm_open|\
+    shmget|sigismember|signal|snprintf|snprintf_s|sprintf|sprintf_s|sscanf|sscanf_s|strcasecmp|\
+    strchr|strcmp|strcoll|strerror_s|strftime|strncmp|strpbrk|strrchr|strsignal|strspn|strstr|\
+    strtod|strtof|strtoimax|strtok|strtok_s|strtol|strtold|strtoll|strtoul|strtoull|strtoumax|\
+    strxfrm|swprintf|swprintf_s|swscanf|swscanf_s|thrd_create|thrd_detach|thrd_join|thrd_sleep|\
+    time|timespec_get|tmpfile|tmpfile_s|tmpnam|tmpnam_s|tss_create|tss_get|tss_set|ttyname|ungetc|\
+    ungetwc|vfscanf|vfscanf_s|vfwscanf|vfwscanf_s|vscanf|vscanf_s|vsnprintf|vsnprintf_s|vsprintf|\
+    vsprintf_s|vsscanf|vsscanf_s|vswprintf|vswprintf_s|vswscanf|vswscanf_s|vwscanf|vwscanf_s|\
+    _wfopen_s|_wfreopen_s|_dupenv_s|_snprintf_s|_snwprintf_s|fopen_s|freopen_s|strcpy_s|strcat_s|wcscpy_s|wcscat_s|memcpy_s|memmove_s|sprintf_s|vsprintf_s|wcrtomb|wcschr|wcscmp|wcsftime|wcspbrk|wcsrchr|wcsrtombs|wcsrtombs_s|wcsstr|wcstod|wcstof|\
+    wcstoimax|wcstok|wcstok_s|wcstol|wcstold|wcstoll|wcstombs|wcstombs_s|wcstoul|wcstoull|\
+    wcstoumax|wcsxfrm|wctob|wctrans|wctype|wmemchr|wscanf|wscanf_s)$;^::std::(async|launder|\
+    remove|remove_if|unique|unique_ptr::release|basic_string::empty|vector::empty|back_inserter|\
+    distance|find|find_if|inserter|lower_bound|make_pair|map::count|map::find|map::lower_bound|\
+    multimap::equal_range|multimap::upper_bound|set::count|set::find|setfill|setprecision|setw|\
+    upper_bound|vector::at)$"
+
+  # Naming.
+  # LLVM 23 applies DefaultCase to incomplete record tags, not StructCase.
+  # Default to type spelling; explicitly retain lower_case for C value names.
+  readability-identifier-naming.DefaultCase: CamelCase
+  readability-identifier-naming.NamespaceCase: lower_case
+  readability-identifier-naming.FunctionCase: lower_case
+  readability-identifier-naming.ParameterCase: lower_case
+  readability-identifier-naming.VariableCase: lower_case
+  readability-identifier-naming.LocalVariableCase: lower_case
+  readability-identifier-naming.MemberCase: lower_case
+  readability-identifier-naming.StructCase: CamelCase
+  readability-identifier-naming.UnionCase: CamelCase
+  readability-identifier-naming.EnumCase: CamelCase
+  readability-identifier-naming.TypedefCase: CamelCase
+  readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
+  readability-identifier-naming.EnumConstantCase: UPPER_CASE
+  readability-identifier-naming.StaticVariableCase: lower_case
+  readability-identifier-naming.StaticVariablePrefix: s_
+  readability-identifier-naming.StaticVariableIgnoredRegexp: '^k_.*'
+  readability-identifier-naming.StaticConstantCase: lower_case
+  readability-identifier-naming.StaticConstantPrefix: k_
+  readability-identifier-naming.GlobalConstantCase: lower_case
+  readability-identifier-naming.GlobalConstantPrefix: k_
+
+  # Umbrales de revisión, no límites arquitectónicos absolutos.
+  readability-function-size.LineThreshold: '100'
+  readability-function-size.ParameterThreshold: '7'
+  readability-function-size.NestingThreshold: '4'
+  readability-braces-around-statements.ShortStatementLines: '0'
+
+  # No marcar como inseguras funciones estándar útiles como memcpy o printf.
+  # Se señalan únicamente APIs que el estándar del proyecto prohíbe o desaconseja.
+  bugprone-unsafe-functions.ReportDefaultFunctions: 'false'
+  bugprone-unsafe-functions.ReportMoreUnsafeFunctions: 'false'
+  bugprone-unsafe-functions.CustomFunctions: >-
+    ^gets$,fgets,> está prohibida porque no permite limitar la entrada;
+    ^strcpy$,strcpy_s,> en Windows use una copia acotada con capacidad real y compruebe errno_t;
+    ^strcat$,strcat_s,> en Windows use una concatenación acotada y compruebe errno_t;
+    ^sprintf$,sprintf_s,> en Windows prefiera sprintf_s o snprintf con límites y retorno comprobados;
+    ^vsprintf$,vsprintf_s,> en Windows prefiera vsprintf_s o vsnprintf con límites y retorno comprobados;
+    ^tmpnam$,,> cree y abra temporalmente el fichero de forma exclusiva y segura contra colisiones;
+    ^atoi$,strtol,> use una conversión que permita detectar errores y rango;
+    ^atof$,strtod,> use una conversión que permita detectar errores y rango;
+    ^scanf$,,> prefiera fgets y un parser explícito y reserve scanf_s para entrada pequeña y acotada;
+    ^fscanf$,,> prefiera lectura acotada y un parser explícito;
+    ^sscanf$,,> prefiera un parser explícito o sscanf_s con tamaños y retornos comprobados;
+    ^strncpy$,,> su semántica de terminación es fácil de usar mal y se prefiere un helper acotado;
+    ^strncat$,,> su contrato de tamaño es fácil de usar mal y se prefiere un helper acotado;
+    ^strtok$,,> modifica la entrada y se prefiere un tokenizer explícito o strtok_s;
+    ^fopen$,_wfopen_s,> para rutas Windows Unicode prefiera _wfopen_s y verifique errno_t;
+    ^freopen$,freopen_s,> en Windows use freopen_s y verifique errno_t;
+    ^wcscpy$,wcscpy_s,> en Windows use wcscpy_s con capacidad en elementos y verifique errno_t;
+    ^wcscat$,wcscat_s,> en Windows use wcscat_s con capacidad en elementos y verifique errno_t;
+    ^strerror$,strerror_s,> en Windows use strerror_s con buffer acotado y compruebe el retorno;
+    ^getenv$,_dupenv_s,> en Windows prefiera _dupenv_s cuando necesite una copia con ownership explícito
+
+  # Windows SDK/UCRT puede producir ruido de include-cleaner por includes transitivos internos.
+  # Conservamos la comprobación general, exceptuando stddef.h (NULL en ISO C17).
+  misc-include-cleaner.IgnoreHeaders: 'Windows\.h;Winsock2\.h;Ws2Tcpip\.h;.*[/\\](um|shared|ucrt|winrt)[/\\].*;corecrt.*\.h;vcruntime.*\.h;stddef\.h'

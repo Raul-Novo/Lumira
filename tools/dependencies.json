@@ -1,0 +1,13 @@
+{
+  "limine": {
+    "version": "12.9.6",
+    "url": "https://github.com/Limine-Bootloader/Limine/releases/download/v12.9.6/limine-binary.zip",
+    "sha256": "d7aa69bae2cab18d2fc2ff0fdf0af8b8c8724c1be4b9460b69df774aac5c758d",
+    "checksum_source": "https://api.github.com/repos/Limine-Bootloader/Limine/releases/tags/v12.9.6"
+  },
+  "protocol": {
+    "revision": "6e85ddd6f928b5b512015c4d47d1cfce2fd28079",
+    "base_revision": 6,
+    "license": "0BSD"
+  }
+}

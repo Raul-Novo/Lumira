@@ -1,0 +1,201 @@
+# .clangd
+#
+# Configuración de edición para proyectos C23 en Windows; C++ auxiliar conservado.
+# El build real o compile_commands.json debe aportar:
+# - estándar del lenguaje (C23 real en .c; MSVC /std:clatest NO equivale a C23 total);
+# - target;
+# - macros de plataforma;
+# - directorios de includes;
+# - opciones específicas del proyecto.
+# El modo C23 de aquí afecta al editor; no sustituye el flag del build.
+# No se silencian warnings de seguridad de la CRT para hacer verde el análisis.
+# Los includes de orden crítico deben protegerse con clang-format off/on en el .c.
+
+CompileFlags:
+  CompilationDatabase: build/reports/msvc/Debug/analysis
+
+  # Advertencias comunes compatibles con C y C++.
+  Add:
+    - -Wpedantic
+    - -Wshadow
+    - -Wconversion
+    - -Wsign-conversion
+    - -Wdouble-promotion
+    - -Wformat=2
+    - -Wundef
+    - -Wimplicit-fallthrough
+    - -Wcast-qual
+
+  # No conviertas todas las advertencias en errores dentro del editor.
+  Remove:
+    - -Werror
+    - /WX
+    - -Wdeclaration-after-statement
+
+Index:
+  Background: Build
+  StandardLibrary: true
+
+Style:
+  QuotedHeaders:
+    - '^(include|src|app|lib|kernel|drivers|arch|tests)/.*'
+    - '.*\.(h|hpp|hh|hxx)$'
+
+  AngledHeaders:
+    - '^C:/Program Files/.*'
+    - '^C:/Program Files \(x86\)/.*'
+    - '^C:/Windows Kits/.*'
+    - '^C:/msys64/.*'
+    - '^/usr/.*'
+    - '^(assert|complex|ctype|errno|fenv|float|inttypes|iso646|limits|locale|math|setjmp|signal|stdalign|stdarg|stdatomic|stdbit|stdckdint|stdbool|stddef|stdint|stdio|stdlib|stdnoreturn|string|tgmath|threads|time|uchar|wchar|wctype)\.h$'
+    - '^(algorithm|array|atomic|bit|bitset|cassert|cctype|cerrno|cfenv|cfloat|charconv|chrono|cinttypes|climits|clocale|cmath|compare|complex|concepts|condition_variable|coroutine|csetjmp|csignal|cstdarg|cstddef|cstdint|cstdio|cstdlib|cstring|ctime|cuchar|cwchar|cwctype|deque|exception|execution|filesystem|format|forward_list|fstream|functional|future|initializer_list|iomanip|ios|iosfwd|iostream|istream|iterator|latch|limits|list|locale|map|memory|mutex|new|numeric|optional|ostream|queue|random|ranges|ratio|regex|scoped_allocator|semaphore|set|shared_mutex|span|sstream|stack|stdexcept|stop_token|streambuf|string|string_view|syncstream|system_error|thread|tuple|type_traits|typeindex|typeinfo|unordered_map|unordered_set|utility|valarray|variant|vector)$'
+
+Diagnostics:
+  UnusedIncludes: Strict
+  MissingIncludes: None
+
+  Includes:
+    AnalyzeAngledIncludes: false
+    # stddef.h provee NULL y nullptr_t en ISO C23, aunque
+    # en MSVC la definición física pueda estar en vcruntime.h.
+    # Evita el falso positivo de include sin uso; otras cabeceras se revisan.
+    IgnoreHeader:
+      - 'stddef\.h'
+
+  ClangTidy:
+    FastCheckFilter: Strict
+
+    Add:
+      - bugprone-*
+      - performance-*
+      - portability-*
+      - readability-*
+
+    Remove:
+      - readability-magic-numbers
+      - readability-identifier-length
+      - readability-uppercase-literal-suffix
+      - modernize-use-trailing-return-type
+      - modernize-use-nodiscard
+
+Completion:
+  AllScopes: Yes
+  ArgumentLists: None
+  HeaderInsertion: IWYU
+  CodePatterns: None
+  MacroFilter: ExactPrefix
+
+InlayHints:
+  Enabled: true
+  ParameterNames: true
+  DeducedTypes: true
+  Designators: true
+  BlockEnd: false
+  DefaultArguments: false
+  TypeNameLimit: 32
+
+Hover:
+  ShowAKA: true
+  MacroContentsLimit: 4096
+
+Documentation:
+  CommentFormat: Markdown
+
+---
+# Cabeceras del proyecto C23: en análisis aislado se interpretan como C.
+# Si existe una cabecera compartida con C++ se debe configurar una excepción
+# específica de ruta; este archivo no redefine por sí mismo la ABI.
+
+If:
+  PathMatch:
+    - '.*\.h$'
+
+CompileFlags:
+  Add:
+    - -Wno-empty-translation-unit
+    - -Wno-pragma-once-outside-header
+    - -std=c23
+    - -x
+    - c
+
+Diagnostics:
+  ClangTidy:
+    Remove:
+      - readability-trailing-comma
+
+---
+# Opciones exclusivas de archivos fuente C23.
+
+If:
+  PathMatch:
+    - '.*\.c$'
+
+CompileFlags:
+  Add:
+    - -std=c23
+    - -Wstrict-prototypes
+    - -Wmissing-prototypes
+    - -Wmissing-declarations
+    - -Wold-style-definition
+    - -Wwrite-strings
+    - -Wvla
+
+Diagnostics:
+  ClangTidy:
+    Remove:
+      - modernize-*
+      - cppcoreguidelines-*
+      - hicpp-*
+      - readability-trailing-comma
+
+---
+# Opciones exclusivas de archivos fuente C++.
+
+If:
+  PathMatch:
+    - '.*\.(cc|cpp|cxx|c\+\+)$'
+
+CompileFlags:
+  Add:
+    - -Wnon-virtual-dtor
+    - -Woverloaded-virtual
+    - -Wold-style-cast
+    - -Wzero-as-null-pointer-constant
+
+Diagnostics:
+  ClangTidy:
+    Add:
+      - cppcoreguidelines-*
+      - modernize-*
+      - performance-*
+      - bugprone-*
+
+    Remove:
+      - cppcoreguidelines-owning-memory
+      - cppcoreguidelines-pro-bounds-pointer-arithmetic
+      - cppcoreguidelines-pro-type-reinterpret-cast
+      - readability-magic-numbers
+      - modernize-use-trailing-return-type
+      - readability-trailing-comma
+
+---
+# Objective-C.
+
+If:
+  PathMatch:
+    - '.*\.m$'
+
+CompileFlags:
+  Add:
+    - -Wno-objc-root-class
+
+---
+# Objective-C++.
+
+If:
+  PathMatch:
+    - '.*\.(mm|M)$'
+
+CompileFlags:
+  Add:
+    - -Wno-objc-root-class

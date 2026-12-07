@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "resources": [
+    {
+      "source": "assets/wallpapers/Default.png",
+      "destination": "Lúmira/Resources/Wallpapers/Default.png",
+      "sha256": "a4fe7f325e23017b574bf140514d205cb50467ab05b1b8b0c2f4ed9532cf9a6d"
+    }
+  ]
+}

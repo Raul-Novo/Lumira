@@ -1,0 +1,119 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# clang-format 18+ (fijar y verificar versión exacta en CI).
+# Autoridad para el FORMATO de C23, no para compilar el estándar C.
+# La gramática 'Cpp' y Standard: Latest son un ajuste del formateador,
+# NO significan que el proyecto se compile como C++.
+# IMPORTANTE: ante includes dependientes del orden, encerrar solo esas líneas
+# entre // clang-format off y // clang-format on (GUIA_ESTILO_C23.md §5.4.1).
+# Se mantiene la ordenación predeterminada para los demás includes.
+
+Language: Cpp
+BasedOnStyle: LLVM
+Standard: Latest
+
+# Anchura e indentación.
+ColumnLimit: 100
+IndentWidth: 2
+ContinuationIndentWidth: 4
+TabWidth: 2
+UseTab: Never
+
+# Llaves attach/K&R moderno. Las llaves obligatorias se validan con clang-tidy.
+BreakBeforeBraces: Attach
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortEnumsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLambdasOnASingleLine: Empty
+AllowShortLoopsOnASingleLine: false
+InsertBraces: false
+RemoveBracesLLVM: false
+
+# Punteros y qualifiers.
+DerivePointerAlignment: false
+PointerAlignment: Left
+ReferenceAlignment: Left
+QualifierAlignment: Leave
+
+# Control flow y preprocesador.
+IndentCaseLabels: true
+IndentCaseBlocks: false
+IndentGotoLabels: false
+IndentPPDirectives: None
+NamespaceIndentation: None
+SpaceBeforeParens: ControlStatements
+
+# Espacios.
+SpaceAfterCStyleCast: false
+SpaceAfterLogicalNot: false
+SpaceBeforeAssignmentOperators: true
+SpaceBeforeCaseColon: false
+SpaceBeforeSquareBrackets: false
+SpaceInEmptyBlock: false
+SpaceInEmptyParentheses: false
+SpacesBeforeTrailingComments: 2
+SpacesInAngles: Never
+SpacesInCStyleCastParentheses: false
+SpacesInContainerLiterals: false
+SpacesInLineCommentPrefix:
+  Minimum: 1
+  Maximum: 1
+SpacesInParentheses: false
+SpacesInSquareBrackets: false
+
+# No alinear comentarios finales: así quedan exactamente a dos espacios del código.
+AlignTrailingComments: false
+AlignAfterOpenBracket: Align
+AlignConsecutiveAssignments: false
+AlignConsecutiveDeclarations: false
+AlignConsecutiveMacros: false
+AlignEscapedNewlines: Right
+AlignOperands: Align
+
+# Wrapping determinista y fácil de revisar.
+BinPackArguments: false
+BinPackParameters: false
+AllowAllArgumentsOnNextLine: false
+AllowAllParametersOfDeclarationOnNextLine: false
+BreakBeforeBinaryOperators: None
+BreakBeforeTernaryOperators: true
+BreakStringLiterals: true
+
+# Líneas vacías y comentarios.
+MaxEmptyLinesToKeep: 1
+KeepEmptyLinesAtTheStartOfBlocks: false
+ReflowComments: false
+CommentPragmas: '^(TODO|FIXME|HACK|SAFETY|PERF|NOTE|DEPRECATED|NOLINT|clang-format|IWYU pragma)'
+
+# Includes: cabecera principal, C estándar, SDK/sistema/terceros, proyecto.
+# NO poner SortIncludes: Never por un caso aislado: proteger bloques críticos
+# con comentarios clang-format off/on correctamente emparejados.
+# La clasificación no conoce dependencias semánticas del preprocesador.
+SortIncludes: CaseSensitive
+IncludeBlocks: Regroup
+IncludeCategories:
+  - Regex: '^<(assert|complex|ctype|errno|fenv|float|inttypes|iso646|limits|locale|math|setjmp|signal|stdalign|stdarg|stdatomic|stdbit|stdckdint|stdbool|stddef|stdint|stdio|stdlib|stdnoreturn|string|tgmath|threads|time|uchar|wchar|wctype)\.h>$'
+    Priority: 1
+    SortPriority: 1
+    CaseSensitive: true
+  - Regex: '^<.*>$'
+    Priority: 2
+    SortPriority: 2
+    CaseSensitive: true
+  - Regex: '^".*"$'
+    Priority: 3
+    SortPriority: 3
+    CaseSensitive: true
+  - Regex: '.*'
+    Priority: 999
+    SortPriority: 999
+    CaseSensitive: true
+IncludeIsMainRegex: '$'
+
+# Mantener el fichero estable.
+DeriveLineEnding: false
+LineEnding: LF
+InsertNewlineAtEOF: true
+RemoveSemicolon: false
+SeparateDefinitionBlocks: Leave

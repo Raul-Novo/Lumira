@@ -1,0 +1,28 @@
+{
+  "version": "0.8",
+  "direction": "matte technical desktop, original purple-blue palette, no glassmorphism",
+  "wallpaper": "assets/wallpapers/Default.png",
+  "colors": {
+    "dark": {
+      "surface": "#1b1e2d",
+      "surfaceSecondary": "#222637",
+      "surfaceHover": "#2b2e40",
+      "border": "#40465f",
+      "text": "#e9ebf7",
+      "textSecondary": "#a9b0c8",
+      "accentIris": "#9aa7fb",
+      "accentViolet": "#b3a0ec",
+      "accentAzure": "#83bafe"
+    }
+  },
+  "layout": {
+    "topBarHeightPx": 43,
+    "taskbarHeightPx": 55,
+    "windowCornerRadiusPx": 8,
+    "windowTitlebarHeightPx": 40,
+    "panelBorderPx": 1,
+    "defaultWindowGapPx": 8
+  },
+  "motion": {"fastMs": 150, "standardMs": 180, "reduceMotionSupported": true},
+  "screens": ["desktop", "launcher", "overview", "lock", "accounts", "explorer", "terminal", "editor", "processes", "disks", "network", "devices", "services", "packages", "security", "updates", "events", "settings", "systemInfo"]
+}
